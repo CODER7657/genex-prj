@@ -118,7 +118,7 @@ const MoodAnalytics: React.FC<MoodAnalyticsProps> = ({ moodLogs, onClose }) => {
 
                 {/* Trend Analysis */}
                 <div className="clay-well mb-8 flex items-start gap-4 p-5">
-                    <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-mint shadow-clay-sm" aria-hidden="true">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-mint shadow-clay-sm" aria-hidden="true">
                         <TrendIcon className="h-5 w-5" strokeWidth={2.25} />
                     </span>
                     <div>
@@ -167,7 +167,7 @@ const MoodAnalytics: React.FC<MoodAnalyticsProps> = ({ moodLogs, onClose }) => {
                             <div key={index} className="clay-well flex items-center justify-between gap-3 p-3">
                                 <div className="flex min-w-0 items-center">
                                     <div
-                                        className="mr-3 h-4 w-4 flex-shrink-0 rounded-full shadow-clay-sm"
+                                        className="mr-3 h-4 w-4 shrink-0 rounded-full shadow-clay-sm"
                                         style={{ backgroundColor: moodColors[log.mood] }}
                                     />
                                     <span className="font-bold capitalize text-ink">{log.mood}</span>
@@ -177,7 +177,7 @@ const MoodAnalytics: React.FC<MoodAnalyticsProps> = ({ moodLogs, onClose }) => {
                                         </span>
                                     )}
                                 </div>
-                                <span className="flex-shrink-0 text-sm text-ink-soft">
+                                <span className="shrink-0 text-sm text-ink-soft">
                                     {log.timestamp.toLocaleDateString()}
                                 </span>
                             </div>

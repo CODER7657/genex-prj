@@ -243,7 +243,7 @@ const ChatScreen: React.FC = () => {
     };
 
     return (
-        <div className="relative mx-auto flex h-[100dvh] max-w-4xl flex-col">
+        <div className="relative mx-auto flex h-dvh max-w-4xl flex-col">
             {/* Main Chat Container */}
             <div className="clay-surface flex h-full min-h-0 flex-col gap-3 p-3 sm:gap-4 sm:p-5">
                 {showMoodModal && <MoodCheckIn onClose={() => setShowMoodModal(false)} onSaveMood={handleSaveMood} />}
@@ -253,12 +253,12 @@ const ChatScreen: React.FC = () => {
             <header className="clay-card flex flex-col gap-3 p-3 sm:p-4">
                 <div className="flex items-center justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">
-                        <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-coral shadow-clay-sm" aria-hidden="true">
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-coral shadow-clay-sm" aria-hidden="true">
                             <HeartPulse className="h-6 w-6" strokeWidth={2.25} />
                         </span>
                         <h1 className="text-xl font-extrabold leading-tight text-ink">AI Wellness Companion</h1>
                     </div>
-                    <div className="flex flex-shrink-0 items-center gap-2">
+                    <div className="flex shrink-0 items-center gap-2">
                         <button
                             type="button"
                             onClick={() => setShowVoiceSettings(!showVoiceSettings)}
@@ -364,7 +364,7 @@ const ChatScreen: React.FC = () => {
             <footer className="clay-card p-3 sm:p-4">
                 {error && (
                     <div className="mb-3 flex items-start gap-3 rounded-clay bg-sand px-4 py-3" role="alert">
-                        <span className="mt-1.5 h-2.5 w-2.5 flex-shrink-0 rounded-full bg-clay" aria-hidden="true" />
+                        <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-clay" aria-hidden="true" />
                         <p className="text-sm font-bold text-ink">{error}</p>
                     </div>
                 )}
@@ -375,13 +375,13 @@ const ChatScreen: React.FC = () => {
                         onChange={(e) => setInputValue(e.target.value)}
                         placeholder="Type your message here..."
                         aria-label="Message"
-                        className="clay-input min-h-[3.25rem] flex-1 rounded-full px-5 text-base"
+                        className="clay-input min-h-13 flex-1 rounded-full px-5 text-base"
                         disabled={isLoading}
                     />
                     <button
                         type="submit"
                         disabled={isLoading || !inputValue.trim()}
-                        className="clay-btn clay-coral h-[3.25rem] w-[3.25rem] flex-shrink-0 p-0"
+                        className="clay-btn clay-coral h-13 w-13 shrink-0 p-0"
                         aria-label="Send message"
                     >
                         <SendHorizontal className="h-6 w-6" strokeWidth={2.25} aria-hidden="true" />

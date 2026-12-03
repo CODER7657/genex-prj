@@ -254,7 +254,7 @@ const WellnessResources: React.FC<WellnessResourcesProps> = ({ onClose }) => {
                             >
                                 <span className="mb-3 flex w-full items-start justify-between gap-3">
                                     <span className="text-lg font-extrabold text-ink">{resource.title}</span>
-                                    <span className="flex-shrink-0 rounded-full bg-sand px-3 py-1 text-sm font-bold text-ink">
+                                    <span className="shrink-0 rounded-full bg-sand px-3 py-1 text-sm font-bold text-ink">
                                         {resource.duration}
                                     </span>
                                 </span>

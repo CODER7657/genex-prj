@@ -52,7 +52,7 @@ const MoodCheckIn: React.FC<MoodCheckInProps> = ({ onClose, onSaveMood }) => {
                             type="button"
                             onClick={() => setSelectedMood(mood)}
                             aria-pressed={selected}
-                            className={`clay-btn relative w-[5.75rem] flex-col gap-2 rounded-clay-lg px-2 pb-3 pt-4 sm:w-[6.5rem] ${selected ? 'outline outline-[3px] outline-ink outline-offset-2' : ''}`}
+                            className={`clay-btn relative w-23 flex-col gap-2 rounded-clay-lg px-2 pb-3 pt-4 sm:w-26 ${selected ? 'outline-solid outline-[3px] outline-ink outline-offset-2' : ''}`}
                         >
                             <span
                                 className="flex h-14 w-14 items-center justify-center rounded-full shadow-clay-sm sm:h-16 sm:w-16"

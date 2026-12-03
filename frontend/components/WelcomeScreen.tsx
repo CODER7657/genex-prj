@@ -27,7 +27,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartChat }) => {
                 <button
                     type="button"
                     onClick={onStartChat}
-                    className="clay-btn clay-coral min-h-[3.5rem] px-8 text-lg font-extrabold"
+                    className="clay-btn clay-coral min-h-14 px-8 text-lg font-extrabold"
                 >
                     Start a Conversation
                     <ArrowRight className="h-5 w-5" strokeWidth={2.5} aria-hidden="true" />

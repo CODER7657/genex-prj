@@ -1,5 +1,5 @@
 /* Clay Style design tokens. The one place colours, type sizes, radii and shadows are
-   defined; tailwind.config.js maps them into the theme. Light only (Clay forbids dark
+   defined; the @theme block in index.css maps them into Tailwind. Light only (Clay forbids dark
    backgrounds). Contrast, measured with the WCAG formula:
      ink      #2E2A24 on mint 10.7, sand 8.6, white 14.3, coral 5.9, leaf 5.5
      ink-soft #554B40 on mint 6.4,  sand 5.2, white 8.5   (never on coral or leaf) */

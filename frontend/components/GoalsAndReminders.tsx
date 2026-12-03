@@ -176,7 +176,7 @@ const GoalsAndReminders: React.FC<GoalsAndRemindersProps> = ({ onClose }) => {
                   </div>
 
                   <div className="flex items-start gap-2 text-sm text-ink">
-                    <Lightbulb className="mt-0.5 h-4 w-4 flex-shrink-0" strokeWidth={2.5} aria-hidden="true" />
+                    <Lightbulb className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2.5} aria-hidden="true" />
                     <span>You'll receive a daily reminder at {reminderSettings.time} to check in with your mood and feelings.</span>
                   </div>
                 </div>
@@ -216,7 +216,7 @@ const GoalsAndReminders: React.FC<GoalsAndRemindersProps> = ({ onClose }) => {
                         <button
                           type="button"
                           onClick={() => handleDeactivateGoal(goal.id)}
-                          className="clay-btn clay-btn-icon flex-shrink-0"
+                          className="clay-btn clay-btn-icon shrink-0"
                           aria-label={`Remove goal: ${goal.title}`}
                           title="Remove goal"
                         >
@@ -303,7 +303,7 @@ const GoalsAndReminders: React.FC<GoalsAndRemindersProps> = ({ onClose }) => {
 
         {/* Create Goal Modal */}
         {showCreateGoal && (
-          <ClayDialog title="Create New Goal" onClose={() => setShowCreateGoal(false)} closeLabel="Cancel" width="max-w-md" zClass="z-[60]">
+          <ClayDialog title="Create New Goal" onClose={() => setShowCreateGoal(false)} closeLabel="Cancel" width="max-w-md" zClass="z-60">
               <div className="space-y-4">
                 <div>
                   <label htmlFor="goal-title" className="mb-1 block text-sm font-bold text-ink">

@@ -39,7 +39,7 @@ Soft, matte "clay" surfaces on a mint background, light only.
   `#554B40` for text (ink is at least 5.4:1 on every surface it sits on). Font sizes use
   `clamp()`, and the clay shadows (soft outer drop plus a light top-left and a darker
   bottom-right inset) are defined there too.
-- **Tailwind** (`tailwind.config.js`) replaces the default theme with those tokens, so
+- **Tailwind 4** (the `@theme inline` block at the top of `index.css`) replaces the default theme with those tokens, so
   only token colours, weights 600/700/800 and the fluid type scale exist.
 - **Components** in `index.css`: `.clay-card`, `.clay-btn` (+ `.clay-coral`, `.clay-mint`,
   `.clay-sand`, `.clay-leaf`), `.clay-input`, `.clay-well`, `.clay-dialog`, `.clay-switch`.

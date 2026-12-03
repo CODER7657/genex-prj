@@ -37,7 +37,7 @@ export const ClayDialog: React.FC<ClayDialogProps> = ({
                         <h2 id={titleId} className="text-2xl font-extrabold text-ink">{title}</h2>
                         {subtitle ? <p className="mt-1 text-base text-ink-soft">{subtitle}</p> : null}
                     </div>
-                    <button type="button" onClick={onClose} className="clay-btn clay-btn-icon flex-shrink-0" aria-label={closeLabel} title={closeLabel}>
+                    <button type="button" onClick={onClose} className="clay-btn clay-btn-icon shrink-0" aria-label={closeLabel} title={closeLabel}>
                         <Icon className="h-5 w-5" strokeWidth={2.5} aria-hidden="true" />
                     </button>
                 </div>

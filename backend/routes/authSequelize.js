@@ -10,6 +10,11 @@ const rateLimit = require('express-rate-limit');
 const { db } = require('../models');
 
 const { authMiddleware } = require('../middlewares/auth');
+const { secretFor } = require('../config/secrets');
+
+// authMiddleware verifies issuer and audience, so every access token signed here
+// must carry both, or it is refused on every protected route.
+const TOKEN_CLAIMS = { issuer: 'mental-wellness-ai', audience: 'mental-wellness-users' };
 
 const router = express.Router();
 
@@ -88,7 +93,7 @@ router.post('/register', authLimiter, [
         userId: user.id,
         anonymous: user.anonymous 
       },
-      process.env.JWT_SECRET,
+      secretFor('JWT_SECRET'),
       { 
         expiresIn: anonymous ? '24h' : '7d',
         issuer: 'mental-wellness-ai',
@@ -101,7 +106,7 @@ router.post('/register', authLimiter, [
     if (!anonymous) {
       refreshToken = jwt.sign(
         { userId: user.id },
-        process.env.JWT_REFRESH_SECRET,
+        secretFor('JWT_REFRESH_SECRET'),
         { 
           expiresIn: '30d',
           issuer: 'mental-wellness-ai',
@@ -196,19 +201,19 @@ router.post('/login', authLimiter, [
         userId: user.id,
         anonymous: false 
       },
-      process.env.JWT_SECRET,
+      secretFor('JWT_SECRET'),
       { 
         expiresIn: '7d',
-        issuer: 'mental-wellness-ai'
+        ...TOKEN_CLAIMS
       }
     );
 
     const refreshToken = jwt.sign(
       { userId: user.id },
-      process.env.JWT_REFRESH_SECRET,
+      secretFor('JWT_REFRESH_SECRET'),
       { 
         expiresIn: '30d',
-        issuer: 'mental-wellness-ai'
+        ...TOKEN_CLAIMS
       }
     );
 
@@ -262,7 +267,10 @@ router.post('/refresh', [
     }
 
     // Verify refresh token
-    const decoded = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET);
+    const decoded = jwt.verify(refreshToken, secretFor('JWT_REFRESH_SECRET'), {
+      algorithms: ['HS256'],
+      ...TOKEN_CLAIMS
+    });
     
     // Find user
     const user = await db.User.findByPk(decoded.userId);
@@ -278,10 +286,10 @@ router.post('/refresh', [
         userId: user.id,
         anonymous: user.anonymous 
       },
-      process.env.JWT_SECRET,
+      secretFor('JWT_SECRET'),
       { 
         expiresIn: '7d',
-        issuer: 'mental-wellness-ai'
+        ...TOKEN_CLAIMS
       }
     );
 

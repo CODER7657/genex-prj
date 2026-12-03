@@ -23,9 +23,13 @@ const logger = winston.createLogger({
   ]
 });
 
+const { secretFor } = require('../config/secrets');
+
 // JWT Configuration
 const JWT_CONFIG = {
-  secret: process.env.JWT_SECRET || 'your-super-secret-jwt-key',
+  // A getter, so the secret is read (and checked) when a token is signed or
+  // verified, not once at require time. See config/secrets.js.
+  get secret() { return secretFor('JWT_SECRET'); },
   expiresIn: process.env.JWT_EXPIRES_IN || '24h',
   issuer: process.env.JWT_ISSUER || 'mental-wellness-ai',
   audience: process.env.JWT_AUDIENCE || 'mental-wellness-users'

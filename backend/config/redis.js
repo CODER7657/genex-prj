@@ -6,6 +6,7 @@
 
 const redis = require('redis');
 const { RedisStore } = require('connect-redis');
+const { secretFor } = require('./secrets');
 const winston = require('winston');
 
 // Logger setup
@@ -146,7 +147,7 @@ const setupRedisEventListeners = () => {
  */
 const createSessionConfig = () => {
   const baseConfig = {
-    secret: process.env.SESSION_SECRET || 'your-super-secret-session-key',
+    secret: secretFor('SESSION_SECRET'), // throws in production without a real one
     name: 'mental_wellness_session',
     resave: false,
     saveUninitialized: false,

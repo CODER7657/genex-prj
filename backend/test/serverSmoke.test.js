@@ -116,6 +116,22 @@ test('registration validates its input over real HTTP', async () => {
   expect(res.status).toBeLessThan(500);
 });
 
+// socket.io carries the live chat. The Engine.IO handshake runs before the JWT
+// check in io.use, so it proves the transport (engine.io, ws) loads and answers
+// after a dependency bump without needing a real token.
+test('the socket transport completes its handshake', async () => {
+  const res = await get('/socket.io/?EIO=4&transport=polling');
+  expect(res.status).toBe(200);
+  const body = await res.text();
+  expect(body.startsWith('0')).toBe(true);
+  expect(JSON.parse(body.slice(1))).toEqual(expect.objectContaining({ sid: expect.any(String) }));
+});
+
+test('the socket transport refuses a handshake it cannot speak', async () => {
+  const res = await get('/socket.io/?EIO=1&transport=polling');
+  expect(res.status).toBe(400);
+});
+
 // Express 5's body parser leaves req.body undefined when there is no body, and the
 // handlers destructure it. An empty POST must be refused, not crash into a 500.
 test('POSTs without a body are refused with a 4xx, not a crash', async () => {

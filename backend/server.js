@@ -30,6 +30,8 @@ const {
   rateLimiters, 
   helmetConfig, 
   sanitizeRequest, 
+  writableQuery,
+  defaultBody,
   hipaaCompliance, 
   errorHandler,
   requestTimeout,
@@ -137,8 +139,11 @@ const setupMiddleware = () => {
     }
   }));
   app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+  app.use(defaultBody); // Express 5 leaves req.body undefined on an empty request
   
-  // Security sanitization
+  // Security sanitization. writableQuery first: all three below assign req.query,
+  // which Express 5 made read-only.
+  app.use(writableQuery);
   app.use(mongoSanitize());
   app.use(xss());
   app.use(hpp());
@@ -220,7 +225,7 @@ const setupRoutes = () => {
   });
   
   // 404 handler
-  app.use('*', (req, res) => {
+  app.use((req, res) => {
     res.status(404).json({
       error: 'Endpoint not found',
       code: 'NOT_FOUND',

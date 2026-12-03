@@ -147,6 +147,33 @@ const helmetConfig = {
 };
 
 /**
+ * Express 5 turned `req.query` into a getter with no setter. express-mongo-sanitize,
+ * xss-clean and sanitizeRequest below all assign to it, so on Express 5 every request
+ * failed with "Cannot set property query". This pins the parsed query as an own,
+ * writable property, which is what Express 4 did. Mount it before those three.
+ */
+const writableQuery = (req, res, next) => {
+  Object.defineProperty(req, 'query', {
+    value: req.query,
+    writable: true,
+    configurable: true,
+    enumerable: true
+  });
+  next();
+};
+
+/**
+ * Express 5's body parsers leave `req.body` undefined when a request has no body
+ * (Express 4 gave `{}`). Handlers destructure it, and POST /api/chat/sessions has
+ * only optional fields, so an empty POST threw and answered 500. Mount this after
+ * the body parsers to restore `{}`.
+ */
+const defaultBody = (req, res, next) => {
+  if (req.body === undefined) req.body = {};
+  next();
+};
+
+/**
  * Request sanitization middleware
  */
 const sanitizeRequest = (req, res, next) => {
@@ -343,6 +370,8 @@ module.exports = {
   helmetConfig,
   sanitizeRequest,
   sanitizeObject,
+  writableQuery,
+  defaultBody,
   hipaaCompliance,
   errorHandler,
   requestTimeout,

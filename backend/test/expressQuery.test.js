@@ -72,3 +72,29 @@ describe('writableQuery on Express 5', () => {
     expect(res.body.mood).toBe('angry');
   });
 });
+
+describe('defaultBody on Express 5', () => {
+  const { defaultBody } = require('../middlewares/security');
+  const bodyApp = (withDefault) => {
+    const app = express();
+    app.use(express.json());
+    if (withDefault) app.use(defaultBody);
+    app.post('/echo', (req, res) => res.json({ type: typeof req.body, body: req.body ?? null }));
+    return app;
+  };
+
+  test('is needed: Express 5 leaves req.body undefined on an empty POST', async () => {
+    const res = await request(bodyApp(false)).post('/echo');
+    expect(res.body).toEqual({ type: 'undefined', body: null });
+  });
+
+  test('turns a missing body into an empty object', async () => {
+    const res = await request(bodyApp(true)).post('/echo');
+    expect(res.body).toEqual({ type: 'object', body: {} });
+  });
+
+  test('leaves a parsed JSON body alone', async () => {
+    const res = await request(bodyApp(true)).post('/echo').send({ title: 'Exam week' });
+    expect(res.body).toEqual({ type: 'object', body: { title: 'Exam week' } });
+  });
+});

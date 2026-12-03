@@ -163,6 +163,17 @@ const writableQuery = (req, res, next) => {
 };
 
 /**
+ * Express 5's body parsers leave `req.body` undefined when a request has no body
+ * (Express 4 gave `{}`). Handlers destructure it, and POST /api/chat/sessions has
+ * only optional fields, so an empty POST threw and answered 500. Mount this after
+ * the body parsers to restore `{}`.
+ */
+const defaultBody = (req, res, next) => {
+  if (req.body === undefined) req.body = {};
+  next();
+};
+
+/**
  * Request sanitization middleware
  */
 const sanitizeRequest = (req, res, next) => {
@@ -360,6 +371,7 @@ module.exports = {
   sanitizeRequest,
   sanitizeObject,
   writableQuery,
+  defaultBody,
   hipaaCompliance,
   errorHandler,
   requestTimeout,

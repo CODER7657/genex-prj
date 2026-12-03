@@ -31,6 +31,7 @@ const {
   helmetConfig, 
   sanitizeRequest, 
   writableQuery,
+  defaultBody,
   hipaaCompliance, 
   errorHandler,
   requestTimeout,
@@ -138,6 +139,7 @@ const setupMiddleware = () => {
     }
   }));
   app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+  app.use(defaultBody); // Express 5 leaves req.body undefined on an empty request
   
   // Security sanitization. writableQuery first: all three below assign req.query,
   // which Express 5 made read-only.

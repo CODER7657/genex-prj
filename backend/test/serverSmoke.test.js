@@ -132,6 +132,40 @@ test('the socket transport refuses a handshake it cannot speak', async () => {
   expect(res.status).toBe(400);
 });
 
+const post = (route, body) =>
+  fetch(base + route, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(10000)
+  });
+
+// Every token the auth routes hand out must open the protected routes. Login and
+// refresh used to sign without the audience that authMiddleware requires, so their
+// tokens were refused everywhere and only the register token worked. Runs before
+// the empty-POST test below, which spends the auth rate limit.
+test('tokens from register, login and refresh all open a protected route', async () => {
+  const email = `smoke-${Date.now()}@example.test`;
+  const password = 'smoke-test-password-1';
+  const opens = async (token) =>
+    (await get('/api/chat/sessions', { Authorization: `Bearer ${token}` })).status;
+
+  const reg = await post('/api/auth/register', { age: 30, email, password, anonymous: false, termsAccepted: true });
+  const regBody = await reg.json();
+  expect({ status: reg.status, body: regBody }).toEqual({ status: 201, body: expect.anything() });
+  expect(await opens(regBody.tokens.accessToken)).toBe(200);
+
+  const login = await post('/api/auth/login', { email, password });
+  const loginBody = await login.json();
+  expect({ status: login.status, body: loginBody }).toEqual({ status: 200, body: expect.anything() });
+  expect(await opens(loginBody.tokens.accessToken)).toBe(200);
+
+  const refresh = await post('/api/auth/refresh', { refreshToken: loginBody.tokens.refreshToken });
+  const refreshBody = await refresh.json();
+  expect({ status: refresh.status, body: refreshBody }).toEqual({ status: 200, body: expect.anything() });
+  expect(await opens(refreshBody.tokens.accessToken)).toBe(200);
+});
+
 // Express 5's body parser leaves req.body undefined when there is no body, and the
 // handlers destructure it. An empty POST must be refused, not crash into a 500.
 test('POSTs without a body are refused with a 4xx, not a crash', async () => {

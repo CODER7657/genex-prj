@@ -41,6 +41,7 @@ beforeAll(async () => {
 
   app = express();
   app.use(express.json());
+  app.use(require('../middlewares/security').defaultBody); // as server.js does
   app.locals.db = db;
   app.use('/api/chat', require('../routes/chat'));
 });
@@ -89,6 +90,15 @@ describe('POST /api/chat/sessions', () => {
   test('gives a default title when none is sent', async () => {
     const user = await newUser();
     await request(app).post('/api/chat/sessions').set(as(user)).send({});
+    const stored = await db.ChatSession.findOne({ where: { userId: user.id } });
+    expect(stored.title).toMatch(/^Chat Session /);
+  });
+
+  test('a POST with no body at all still creates a session with the default title', async () => {
+    // Express 5 leaves req.body undefined here; without defaultBody this was a 500.
+    const user = await newUser();
+    const res = await request(app).post('/api/chat/sessions').set(as(user));
+    expect(res.status).toBeLessThan(300);
     const stored = await db.ChatSession.findOne({ where: { userId: user.id } });
     expect(stored.title).toMatch(/^Chat Session /);
   });

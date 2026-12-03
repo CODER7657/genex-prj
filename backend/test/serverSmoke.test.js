@@ -115,3 +115,16 @@ test('registration validates its input over real HTTP', async () => {
   expect(res.status).toBeGreaterThanOrEqual(400);
   expect(res.status).toBeLessThan(500);
 });
+
+// Express 5's body parser leaves req.body undefined when there is no body, and the
+// handlers destructure it. An empty POST must be refused, not crash into a 500.
+test('POSTs without a body are refused with a 4xx, not a crash', async () => {
+  for (const route of ['/api/auth/login', '/api/auth/register', '/api/auth/refresh']) {
+    for (const headers of [{ 'Content-Type': 'application/json' }, {}]) {
+      const res = await fetch(base + route, { method: 'POST', headers, signal: AbortSignal.timeout(10000) });
+      expect({ route, headers, status: res.status }).toEqual({ route, headers, status: expect.any(Number) });
+      expect(res.status).toBeGreaterThanOrEqual(400);
+      expect(res.status).toBeLessThan(500);
+    }
+  }
+});

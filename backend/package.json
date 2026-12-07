@@ -55,7 +55,7 @@
     "eslint": "^8.48.0",
     "jest": "^30.5.2",
     "nodemon": "^3.1.14",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.2",
     "supertest": "^6.3.3"
   },
   "overrides": {

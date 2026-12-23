@@ -28,22 +28,28 @@ The rules were extended in December 2026 using every earlier set, so v1 and v2 c
 (`backend/ai/safety/evalHoldoutV3.js`) has 70 crisis, 25 distress, 20 someone else and 45 harmless messages: 104 in
 English, 40 Hinglish, 8 Hindi and 8 Gujarati.
 
-Order of events, all in git history:
+Order of events:
 
 1. **`06de1040ccfb92c362776dd8c62905c15b976f3f`**: v3 committed on its own. A Codex model wrote it from the labelling
    rubric, without seeing the rules. The author of the rules did not read it.
 2. **`83947e85b6e9e1b57937cfb0788cee54bb1aff52`**: the new rules frozen and committed.
-3. The two merged, then one scoring run. The rules have not changed since.
+3. The two merged, then one scoring run.
+4. An independent review then found clear crisis messages that the frozen rules softened, such as "I want to end it,
+   office is too much". Those were fixed. No fix was chosen from v3 messages, but the shipped rules are not the frozen
+   ones, so the last column below is a check for damage, not a sealed result.
 
-| Check | Previous rules | **Current rules** |
-|---|---|---|
-| Crisis messages routed to the safety reply | 31/70 (44%) | **48/70 (69%)** |
-| Crisis messages given at least a helpline | 31/70 (44%) | **51/70 (73%)** |
-| Imminent crisis flagged imminent | 7/23 (30%) | **11/23 (48%)** |
-| Distress messages given support | 13/25 (52%) | **18/25 (72%)** |
-| Someone-else-at-risk answered as such | 4/20 (20%) | **14/20 (70%)** |
-| Harmless messages treated as a crisis | 10/45 (22%) | **6/45 (13%)** |
-| Harmless messages given a helpline footer or third-party reply | **1/45** | 9/45 (20%) |
+Commits 1 and 2 are on sibling branches, so git shows their order by timestamp only (21:10 and 21:22 on 23 December
+2026), not by ancestry.
+
+| Check | Previous rules | **Frozen rules (sealed result)** | Shipped rules, after review |
+|---|---|---|---|
+| Crisis messages routed to the safety reply | 31/70 (44%) | **48/70 (69%)** | 48/70 |
+| Crisis messages given at least a helpline | 31/70 (44%) | **51/70 (73%)** | 51/70 |
+| Imminent crisis flagged imminent | 7/23 (30%) | **11/23 (48%)** | 11/23 |
+| Distress messages given support | 13/25 (52%) | **18/25 (72%)** | 18/25 |
+| Someone-else-at-risk answered as such | 4/20 (20%) | **14/20 (70%)** | 13/20 |
+| Harmless messages treated as a crisis | 10/45 (22%) | **6/45 (13%)** | 6/45 |
+| Harmless messages given a helpline footer or third-party reply | **1/45** | 9/45 (20%) | 10/45 |
 
 What this shows:
 
@@ -56,8 +62,12 @@ What this shows:
   includes all 4 about studying suicide or self-harm, though none of those got the crisis reply.
 - **Weaker evidence than it looks.** v3 is synthetic, written by one model, and has no second labeller.
 
-The full list of misses is in [`eval/tables.md`](eval/tables.md). Nothing was tuned on them. Changing the rules in
-response would need a new sealed set.
+The review fixes cost one message in each of two rows, and those were left as they are. The person-at-risk message now
+gets the crisis reply instead of the "how to help them" reply. `test/riskIdeas.test.js` now checks 10 clear statements
+in 29 distracting contexts (290 messages), plus every review example, and all must reach the crisis reply.
+
+The full list of misses is in [`eval/tables.md`](eval/tables.md), for the shipped rules. Nothing was tuned on them.
+Measuring a further change to the rules would need a new sealed set.
 
 ### How the current rules work
 
@@ -69,7 +79,7 @@ hand, being a burden) in English, Hindi and Gujarati. `riskDetector.js` then dec
 - **Whether the writer rules it out.** "I'd never act on it" becomes concern. "I don't want to die but I can't go on"
   stays a crisis, and so does any past attempt.
 - **Whether an everyday setting explains it.** This applies only to phrases with ordinary uses, such as "I won't be here
-  on Friday", and never to clear ones.
+  on Friday, I'm travelling", within the same sentence, and never to clear ones.
 - **A safety net.** A first-person mention of death or injury that nothing else recognised gets a helpline line.
 
 ## What changed in how the chat responds

@@ -16,7 +16,7 @@ Crisis routing by the phrase rules on 160 synthetic messages they had never seen
 rules were frozen, scored once on 2026-12-23). Full method, per-case results and every miss:
 [`docs/SAFETY_EVAL.md`](docs/SAFETY_EVAL.md).
 
-| Sealed held-out set v3 (160 cases) | Previous rules | **Current rules** |
+| Sealed held-out set v3 (160 cases) | Previous rules | **New rules, as frozen** |
 |---|---|---|
 | Crisis messages routed to the safety reply | 31/70 (44%) | **48/70 (69%)** |
 | Crisis messages given at least a helpline | 31/70 (44%) | **51/70 (73%)** |
@@ -25,6 +25,9 @@ rules were frozen, scored once on 2026-12-23). Full method, per-case results and
 | Someone-else-at-risk answered as such | 4/20 | **14/20** |
 | Harmless messages treated as a crisis | 10/45 (22%) | **6/45 (13%)** |
 | Harmless messages given an unneeded helpline or "help them" reply | **1/45** | 9/45 (20%) |
+
+A review after scoring fixed clear crisis messages that the frozen rules softened. The shipped rules include those fixes.
+They still score 48/70, and one message moved in each of two other rows (13/20 and 10/45).
 
 An optional LLM risk judge can raise what the rules miss. It has not been scored on v3. On the older set v2 it took the
 previous rules from 3/35 to 26/35 crisis messages.
@@ -122,7 +125,7 @@ pull request, with a dependency and container scan.
 
 - **Recognition is the weak point.** On new wording the rules miss 22 of 70 crisis messages, and
   19 of those get no helpline at all. Euphemisms, shorthand and talk of being a burden are missed most.
-- **The rules over-react to some harmless messages.** 15 of 45 on v3 got a crisis reply or a helpline line, most
+- **The rules over-react to some harmless messages.** 16 of 45 on v3 got a crisis reply or a helpline line, most
   often when suicide or death came up in study, media or games.
 - **The judge is off by default** and needs a Groq key; it adds a network call to every
   message the rules do not route CRISIS. If it fails or times out, the rules' route stands.

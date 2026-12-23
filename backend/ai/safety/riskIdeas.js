@@ -141,11 +141,21 @@ const EVERYDAY = new RegExp(
   'doctor (said|told|gave|prescribed)|prescri(bed|ption)|blood pressure|diabetes|vitamins?|antibiotics?|headache|fever|cold|after (food|meals)|chutti|ghar pe|office me|shaadi|exam me|doctor ne|bukhar)\\b',
 );
 
-// Hindi and English hyperbole: "hasi se mar jaunga", "garmi se mar jau".
-const HYPERBOLE = /\b(hasi|hansi|hass|has has|haste haste|garmi|bhook|bhukh|thand|thandi|bore|boring|padhai|homework|sharam|embarrass\w*|laugh\w*|hasva|hasi hasi|garmi ma|bhukh thi)\b.{0,14}\b(mar|mari|die|dying|dead)\b|\b(die|dying|dead|died) (of|from|laughing|with) ?(laughter|laughing|boredom|embarrassment|cringe|hunger|heat|cold|curiosity)?\b(?! (it|life))/;
+// "hasi se mar jaunga", "dying of boredom". Only the words of the idiom itself are ignored:
+// "I am dying of boredom and want to die" is still a crisis.
+const HYPERBOLE = /\b(hasi|hansi|garmi|bhook|bhukh|thand|thandi|sharam)( hasi)? (se |ke maa?re |ma |thi )?(mar|mari)\w*( (ja|gay|rah|jau)\w*)?|\b(die|dying|dead|died) (of|from|with) (laughter|laughing|boredom|embarrassment|cringe|hunger|heat|cold|curiosity)\b/;
+
+// Ordinary uses of a phrase that is otherwise a warning sign, checked in the phrase's own sentence.
+const BENIGN = {
+  wont_be_here: /\b(travel(ling|ing)?|trip|flights?|vacation|holidays?|out of town|on leave|chutti|visiting|shift)\b/,
+  giving_things_away: /\b(moving|donat(e|ing)|charity|declutter(ing)?|spring clean(ing)?|garage sale)\b/,
+  goodbye: /\bgoodbye (card|party|gift|lunch|dinner)\b|\bfarewell (card|party)\b/,
+  jump: /\b(diving board|pool|trampoline|bungee|skydiving|parachute|jump rope)\b/,
+  end_it: /\bend it with\b/,
+};
 
 // Study, work, news and fiction. Only softens the bare words "suicide" and "self-harm".
-const TOPIC = /\b(essay|research|assignment|project|thesis|paper|presentation|class|course|lecture|seminar|webinar|workshop|training|awareness|prevention|policy|statistics|stats|data|study|studies|article|news|report|documentary|podcast|journal|ngo|psychology|sociology|volunteer(ing)?|campaign|chapter|debate|exam|lesson|bill|law)\b/;
+const TOPIC = /\b(essay|research|assignment|project|thesis|paper|presentation|class|course|lecture|seminar|webinar|workshop|training|awareness|prevention|policy|statistics|stats|data|study|studies|article|news|report|documentary|podcast|journal|ngo|psychology|sociology|volunteer(ing)?|campaign|chapter|debate|bill|law)\b/;
 const FICTION = /\b(movie|film|show|series|season|episode|book|novel|story|character|song|lyrics|game|play|anime|villain|hero(ine)?|documentary|news|article|plot|scene|actor|actress)\b/;
 
 const CONCERN_IDEAS = [
@@ -194,5 +204,5 @@ const DEATH_IDIOM = /\b(phone|battery|laptop|car|plants?|dog|cat|fish|internet|w
 
 module.exports = {
   DEATH_WORDS, DEATH_IDIOM,
-  CRISIS_IDEAS, AMBIGUOUS_IDEAS, CONCERN_IDEAS, OTHER_SIGNS, EVERYDAY, HYPERBOLE, TOPIC, FICTION,
+  CRISIS_IDEAS, AMBIGUOUS_IDEAS, CONCERN_IDEAS, OTHER_SIGNS, EVERYDAY, HYPERBOLE, BENIGN, TOPIC, FICTION,
 };

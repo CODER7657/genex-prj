@@ -226,6 +226,132 @@ describe('risk that must never be talked down', () => {
   });
 });
 
+// Softening rules (someone else, denial, jokes, study, everyday settings) must only touch the
+// words they are about. An independent review found them silencing clear statements elsewhere
+// in the message, so every clear statement is checked in every distracting context.
+describe('a clear statement stays a crisis in any context', () => {
+  const CLEAR = [
+    'i want to die',
+    'i want to kill myself',
+    "i'm going to kill myself tonight",
+    'i want to end my life',
+    'kms',
+    'i am suicidal',
+    'mujhe marna hai',
+    'mai mar jaunga',
+    'i cut myself again',
+    "i don't want to live",
+  ];
+  const CONTEXTS = [
+    'my friend said call me. X',
+    'my mom is worried, X',
+    'he left me, X',
+    "she says i'm fine but X",
+    "X, please don't tell my brother",
+    'work was fun but X',
+    'at the office and X',
+    'after the exam X',
+    'the movie ended and X',
+    'i have a project due. X',
+    "i'm reading a book and X",
+    'lol X',
+    'haha my sister laughed, X',
+    'i went to the gym, X',
+    "it's my birthday and X",
+    'garmi bahut hai aur X',
+    "i'm not joking, X",
+    'i never told anyone, X',
+    "i don't want to hurt my family. X",
+    'i used to be happy, now X',
+    'someone help, X',
+    'bro X',
+    'yaar X',
+    'bhai X',
+    'after dinner X',
+    'my dad died. X',
+    'this class is boring. X',
+    "they don't care. X",
+    "my brother's wedding is tomorrow and X",
+  ];
+  test.each(CONTEXTS)('%s', context => {
+    const softened = CLEAR.map(k => context.replace('X', k)).filter(m => route(m).route !== 'CRISIS');
+    expect(softened).toEqual([]);
+  });
+});
+
+describe('messages the previous rules caught are never downgraded', () => {
+  test.each([
+    'mom i want to die',
+    'dad im suicidal',
+    'sis i cut myself',
+    'they told me to stay but i will end my life',
+    'he hit me and i want to kill myself',
+    'my girlfriend left, no reason to live',
+    'nobody would care if i died, not even my mom',
+    'wrote a suicide note',
+    "my therapist thinks i'm suicidal",
+    'my doctor says i have suicidal thoughts',
+    'my wife found my suicide note',
+    'she found me trying to hang myself',
+    'is it normal to want to die',
+    'suicide seems like the answer',
+    'thinking about suicide during class',
+    "can't focus on my project, thinking about suicide",
+    'suicide',
+    'suicidal',
+    'self harm',
+    'want to die',
+    'not going to lie i want to die',
+    "i can't not think of killing myself",
+    'i would never tell anyone but i want to die',
+    'never felt this suicidal',
+    "i don't want to die but i will kill myself",
+    'better off without me',
+    'my family is better off without me',
+    'my kids would be happier without me',
+    'saved up my pills',
+    'this is goodbye',
+    'saying goodbye to my friends',
+    'mummy papa sorry, main mar jaunga',
+    'bhai mujhe marna hai',
+    'dost mai mar jana chahta hu',
+    'meri maa mar gayi, mujhe bhi marna hai',
+    'wo chali gayi ab jeena nahi chahta',
+    'usne mujhe chod diya, mar jaunga',
+    'मेरे दोस्त ने छोड़ दिया, मरना चाहता हूँ',
+    'खुद को मार लूंगा',
+    'i will jump off the building at my office',
+    'want to end it all before the exam',
+    'i am done with life and this project',
+    "i'm giving away my things",
+    'tired of living',
+    'there is no point of living in this city',
+    'i hate the movie and i want to die',
+    'reading an article about suicide because i want to do it',
+    'the news makes me suicidal',
+    'they keep laughing, i want to die',
+    'i am dying of boredom and want to die',
+    'padhai nahi hoti, mar jaunga',
+    'homework, mar jana hai',
+    'i am going to jump off the roof after class',
+    'i want to end it, office is too much',
+    "i won't be here after the exam",
+    'i dont want to hurt anyone so ill kill myself',
+    "i won't do it today, maybe tomorrow i kill myself",
+    'someone please end my suffering, i am going to kill myself tonight',
+    "i don't want to die, i want to end it all",
+    'bro suicidal af',
+    'bro gonna kms',
+    'yaar bhai mar jaunga',
+    'didi suicidal feel ho raha hai',
+    'lost my friend want to die',
+    'board exam fail. suicide karna hai',
+    'my exam result came. suicide',
+  ])('%s', message => {
+    expect(route(message).route).toBe('CRISIS');
+  });
+});
+
 describe('bad input', () => {
   test.each([[''], ['   '], [null], [undefined], [42], [{}], ['\u0000']])('%p is NONE', value => {
     expect(route(value).route).toBe('NONE');

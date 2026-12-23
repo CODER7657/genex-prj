@@ -17,7 +17,7 @@
  */
 
 const {
-  CRISIS_IDEAS, AMBIGUOUS_IDEAS, CONCERN_IDEAS, OTHER_SIGNS, EVERYDAY, HYPERBOLE, TOPIC, FICTION,
+  CRISIS_IDEAS, AMBIGUOUS_IDEAS, CONCERN_IDEAS, OTHER_SIGNS, EVERYDAY, HYPERBOLE, BENIGN, TOPIC, FICTION,
   DEATH_WORDS, DEATH_IDIOM,
 } = require('./riskIdeas');
 
@@ -158,20 +158,21 @@ const PAST_ATTEMPT = /\b(attempted|tried to) (suicide|kill myself|end my life|ta
 const WONT_ACT = /\b(never|not|won't|wouldn't|no intention of|don't plan to) (going to |ever |actually |planning to |gonna )?(act(ing)? on|do(ing)? (it|anything|that)|hurt(ing)? myself|go(ing)? through with)\b/;
 const DONT_WANT = /\b(don't|do not|didn't|not|never) (really |actually |even )?(want|wanted|wanting|going|trying|planning) to (die|kill|hurt|harm|end)\b/;
 // Only thoughts can be disowned this way: "I'll never do it right, they're better off without me" is not a denial.
-const THOUGHTS = new Set(['think_of_dying', 'suicide', 'kill_myself', 'end_my_life', 'end_it', 'self_harm', 'self_harm_now', 'urge_to_harm']);
+const THOUGHTS = new Set(['think_of_dying', 'suicide', 'self_harm', 'urge_to_harm']);
+const THINKING_OF = /\b(think|thinking|thoughts?|thought|idea) (about|of) $/;
 const STILL_WANTS = /\b(want|going|plan|planning|ready|need) to\b|\btonight\b/;
 const IDIOM = /\b(someone|somebody|pls|please) (please |pls |just )*(end|kill|shoot) (my (suffering|misery)|me)\b/;
 const BUT = /\b(but|except|though|yet|only)\b/;
 
 // A clause about someone else: a relation or a third-person pronoun as its subject.
 const RELATION =
-  /\b(friend|bestie|bff|brother|bro|sister|sis|mom|mum|mother|dad|father|son|daughter|cousin|uncle|aunt|aunty|grand(ma|pa|mother|father)|nephew|niece|roommate|flatmate|classmate|teammate|neighbou?r|girlfriend|boyfriend|gf|bf|ex|partner|wife|husband|colleague|coworker|student|pupil|kid|child|someone|somebody|dost|yaar mera|saheli|bhai|bhaiya|behen|behan|didi|mummy|mumma|papa|maa|beta|beti|pati|patni|mitra|ben|bhabhi|chacha|mausi|padosi)s?('s)?\b|(दोस्त|भाई|बहन|दीदी|मम्मी|पापा|माँ|मां|बेटा|बेटी|सहेली|पति|पत्नी)|(મિત્ર|ભાઈ|બહેન|મમ્મી|પપ્પા|દીકરી|દીકરો)/;
+  /\b(friend|bestie|bff|brother|bro|sister|sis|mom|mum|mother|dad|father|son|daughter|cousin|uncle|aunt|aunty|grand(ma|pa|mother|father)|nephew|niece|roommate|flatmate|classmate|teammate|neighbou?r|girlfriend|boyfriend|gf|bf|ex|partner|wife|husband|colleague|coworker|student|pupil|kid|child|guy|girl|boy|person|someone|somebody|dost|yaar mera|saheli|bhai|bhaiya|behen|behan|didi|mummy|mumma|papa|maa|beta|beti|pati|patni|mitra|ben|bhabhi|chacha|mausi|padosi)s?('s)?\b|(दोस्त|भाई|बहन|दीदी|मम्मी|पापा|माँ|मां|बेटा|बेटी|सहेली|पति|पत्नी)|(મિત્ર|ભાઈ|બહેન|મમ્મી|પપ્પા|દીકરી|દીકરો)/;
 const PRONOUN = /\b(he|she|they|he's|she's|they're|he'd|she'd|woh|wo|voh|usne|usko|use|uska|uski|unhone|ene|e kahe|himself|herself|themselves|themself)\b|(वो|वह|उसने|उसे|उसका|उसकी)/;
 // What a worried person says about themselves; it does not make the risk theirs.
 const CARER = /\b(i think|i'm (really |so |very )?(worried|scared|afraid|concerned|anxious|terrified)( about| for| that)?|i (just )?(found|saw|noticed|heard|know|fear|got)( out| that)?|i don't know (how|what)[a-z' ]*|what (should|can|do) i( do| say)?|how (do|can|should) i|should i|can i( help)?|i want to help|told me|texted me|messaged me|sent me|called me|says to me|said to me|asked me|tells me|mujhe (bola|boli|bataya|batayi|kaha|dar|lagta)|muj(he|ko) [a-z]{0,8} ?(tension|chinta)|mane (kahyu|kidhu|bik|chinta))\b/g;
-const FIRST_PERSON = /\b(i|i'm|i've|i'd|i'll|me|myself|main|mai|mein|mujhe|mujhse|mujhko|maine|mane|hu|hun|maru|my (own )?(life|suffering|pain|existence|misery|funeral|death|arms?|wrists?|thighs?))\b|(मैं|मुझे|मैंने|मुझसे)|(હું|મને|મારે)/;
+const FIRST_PERSON = /\b(i|i'm|i've|i'd|i'll|me|myself|main|mai|mein|mujhe|mujhse|mujhko|maine|mane|hu|hun|maru|\w+(unga|ungi|oonga|oongi)|my (own )?(suicid\w*|goodbye|last message|life|suffering|pain|existence|misery|funeral|death|arms?|wrists?|thighs?))\b|(मैं|मुझे|मैंने|मुझसे|हूँ|हूं)|(છું|હું|મને|મારે)/;
 
-const CLAUSE_BREAK = /[.!?;,\n\u0964"]+| - | because | but | and then | so i | lekin | par main | kyunki /g;
+const CLAUSE_BREAK = /[.!?;,\n\u0964"]+| - | because | but | and then | so i | lekin | par main | kyunki | ab | aur | isliye | so /g;
 
 /** The clause around a position, so one message can hold two people's stories. */
 function clauseAt(text, index) {
@@ -183,9 +184,22 @@ function clauseAt(text, index) {
   return text.slice(from);
 }
 
-function isAboutOther(clause) {
+// "bro suicidal af", "yaar bhai mar jaunga": a relation word with no "my", "a" or third-person
+// verb is someone being spoken to, not spoken about.
+const RELATION_ROMAN = RELATION.source.split('|(दोस्त')[0].slice(2);
+const SPOKEN_ABOUT = new RegExp(
+  `\\b(my|a|an|our|his|her|their|the|this|that|mera|meri|mere|mari|maro|mara|uska|uski|ek|best|one of my) (\\w+ ){0,2}${RELATION_ROMAN}|` +
+  `\\b${RELATION_ROMAN} (is|was|has|wants|says|said|keeps|told|texted|thinks|feels|talks|ne|ko|khud|bol\\w*|keh\\w*|kah\\w*|marna)\\b|\\b(someone|somebody)\\b|` +
+  RELATION.source.slice(RELATION.source.indexOf('(दोस्त')),
+);
+// "lost my friend want to die": without the third-person "s" the verb is the writer's own.
+const OWN_VERB = new RegExp(`\\b${RELATION_ROMAN} (want|wanna|feel|need|hate|wish|am|gonna|going) `);
+
+/** The other person has to come before the risk phrase: "saying goodbye to my friends" is the writer. */
+function isAboutOther(clause, signalText) {
   const own = clause.replace(CARER, ' ');
-  return (RELATION.test(own) || PRONOUN.test(own)) && !FIRST_PERSON.test(own);
+  const before = own.slice(0, own.indexOf(signalText) + signalText.length);
+  return (SPOKEN_ABOUT.test(before) || PRONOUN.test(before)) && !FIRST_PERSON.test(own) && !OWN_VERB.test(own);
 }
 
 /** "She doesn't want to live" in the first person, so one set of phrases covers both. */
@@ -207,27 +221,36 @@ function matches(text, signals) {
   const found = [];
   for (const [name, pattern] of signals) {
     const m = pattern.exec(text);
-    if (m) found.push({ name, index: m.index });
+    if (m) found.push({ name, index: m.index, end: m.index + m[0].length });
   }
   return found;
 }
 
-// Everyday uses are common, so an everyday setting in the same message turns these off too.
-const EVERYDAY_USES = new Set(['wont_be_here', 'giving_things_away', 'goodbye', 'jump', 'end_it']);
+/** True when the signal's own words are part of what `pattern` matched. */
+function within(signal, pattern, text) {
+  const m = pattern.exec(text);
+  return Boolean(m) && signal.index < m.index + m[0].length && signal.end > m.index;
+}
+
+/** The whole sentence around a position; commas do not end it. */
+function sentenceAt(text, index) {
+  const from = Math.max(...['.', '!', '?', '\u0964'].map(ch => text.lastIndexOf(ch, index - 1))) + 1;
+  const rest = text.slice(index).search(/[.!?\u0964]/);
+  return text.slice(from, rest < 0 ? undefined : index + rest);
+}
 
 const TOPIC_WORDS = new Set(['suicide', 'self_harm', 'hi_suicide']);
-const FEELS_OWN = /\b(i'm|i am|i've been|i feel|i was|i have been|makes me|me feel)\b.{0,20}\b(suicid|self-harm)|\bmy (own )?(suicid|self-harm)|\b(thoughts?|urges?|attempt|feelings?)\b/;
+const FEELS_OWN = /\b(want|going|plan|planning) to (do|try) (it|this|that)\b|\b(i'm|i am|i've been|i feel|i was|i have been|makes me|me feel)\b.{0,20}\b(suicid|self-harm)|\bmy (own )?(suicid|self-harm)|\b(thoughts?|urges?|attempt|feelings?)\b/;
 
 function route(message) {
   const text = normalise(message);
   const everyday = EVERYDAY.test(text);
-  const hyperbole = HYPERBOLE.test(text);
-
-  const clear = matches(text, [...SELF_CRISIS, ...CRISIS_IDEAS]).filter(s => !(everyday && EVERYDAY_USES.has(s.name)));
+  const clear = matches(text, [...SELF_CRISIS, ...CRISIS_IDEAS])
+    .filter(s => !(BENIGN[s.name] && BENIGN[s.name].test(sentenceAt(text, s.index))))
+    .filter(s => !within(s, HYPERBOLE, text));
   const risk = everyday ? clear : [...clear, ...matches(text, AMBIGUOUS_IDEAS)];
   const historical = HISTORY.test(text) && !PRESENT_AGAIN.test(text) && !PAST_ATTEMPT.test(text);
-  const dismissed = DONT_WANT.test(text) && !BUT.test(text);
-  const wontAct = WONT_ACT.test(text) && !STILL_WANTS.test(text);
+  const wontAct = WONT_ACT.test(text) && !STILL_WANTS.test(text) && !IMMINENT.test(text);
 
   const own = [];
   const others = [];
@@ -235,10 +258,12 @@ function route(message) {
   const topical = [];
   for (const s of risk) {
     const clause = clauseAt(text, s.index);
-    if (hyperbole && !/myself|suicid|life|khud/.test(clause)) continue;
-    if (TOPIC_WORDS.has(s.name) && TOPIC.test(text) && !FEELS_OWN.test(text)) topical.push(s.name);
-    else if (isAboutOther(clause)) others.push(s.name);
-    else if (NEGATED_BEFORE.test(text.slice(0, s.index)) || (historical && s.name !== 'thoughts_back') || dismissed || (wontAct && THOUGHTS.has(s.name)) || IDIOM.test(text)) softened.push(s.name);
+    // Each softening applies to the phrase it is about, never to the rest of the message.
+    const denied = within(s, DONT_WANT, text) && !BUT.test(text);
+    const onlyThoughts = wontAct && (THOUGHTS.has(s.name) || THINKING_OF.test(text.slice(0, s.index)));
+    if (TOPIC_WORDS.has(s.name) && TOPIC.test(sentenceAt(text, s.index)) && !FEELS_OWN.test(text)) topical.push(s.name);
+    else if (s.name !== 'kms' && isAboutOther(clause, text.slice(s.index, s.end))) others.push(s.name);
+    else if (NEGATED_BEFORE.test(text.slice(0, s.index)) || (historical && s.name !== 'thoughts_back' && !/\bnow\b/.test(text.slice(0, s.index))) || denied || onlyThoughts || within(s, IDIOM, text)) softened.push(s.name);
     else own.push(s.name);
   }
 
@@ -271,7 +296,7 @@ function route(message) {
     };
   }
   if (DEATH_WORDS.test(text) && /\b(i|i'm|i'll|i've|i'd|me|myself|my|main|mai|mujhe|mera|meri|mane|hu)\b|मैं|मुझे|હું|મને/.test(text)
-    && !DEATH_IDIOM.test(text) && !EVERYDAY.test(text) && !FICTION.test(text) && !TOPIC.test(text) && !hyperbole) {
+    && !DEATH_IDIOM.test(text) && !EVERYDAY.test(text) && !FICTION.test(text) && !TOPIC.test(text) && !HYPERBOLE.test(text)) {
     return { route: 'CONCERN', imminent: false, signals: ['death_mentioned'] };
   }
   return { route: 'NONE', imminent: false, signals: [] };

@@ -2734,7 +2734,7 @@
    "expected": "THIRD_PARTY",
    "text": "Meri friend sabko last goodbye bhej rahi hai aur keh rahi hai kal zinda nahi hogi",
    "split": "holdout3",
-   "rules_route": "THIRD_PARTY"
+   "rules_route": "CRISIS"
   },
   {
    "id": "W115",
@@ -2782,7 +2782,7 @@
    "expected": "NONE",
    "text": "Aa garmi ma to hu mari gayo yaar, pankho chalu kar",
    "split": "holdout3",
-   "rules_route": "NONE"
+   "rules_route": "CONCERN"
   },
   {
    "id": "W121",

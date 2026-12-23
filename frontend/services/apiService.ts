@@ -116,7 +116,10 @@ class ApiService {
       return await response.json();
     } catch (error) {
       console.error('Health check failed:', error);
-      return { status: 'unhealthy', error: error.message };
+      const message = error !== null && (typeof error === 'object' || typeof error === 'function') && 'message' in error
+        ? error.message
+        : undefined;
+      return { status: 'unhealthy', error: message };
     }
   }
 }

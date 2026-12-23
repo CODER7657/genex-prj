@@ -1,5 +1,5 @@
 // Load environment variables FIRST
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 
 // Simple test to debug AI service directly
 const chatService = require('./ai/chatService');

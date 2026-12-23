@@ -5,7 +5,6 @@ const BASE_URL = 'http://localhost:5000';
 async function testSimpleChat() {
   console.log('🧪 Testing Simple Chat...\n');
   
-  let accessToken = null;
   
   try {
     // Step 1: Register user
@@ -19,7 +18,7 @@ async function testSimpleChat() {
     };
     
     const regResponse = await axios.post(`${BASE_URL}/api/auth/register`, userData);
-    accessToken = regResponse.data.tokens.accessToken;
+    const accessToken = regResponse.data.tokens.accessToken;
     
     // Decode the token to verify audience
     const jwt = require('jsonwebtoken');

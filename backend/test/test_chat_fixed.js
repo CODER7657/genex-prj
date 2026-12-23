@@ -5,7 +5,6 @@ const BASE_URL = 'http://localhost:5000';
 async function testChatSystemFixed() {
   console.log('🚀 Starting Fixed AI Chat System Tests...\n');
   
-  let accessToken = null;
   
   try {
     // Step 1: Register a fresh user (this will use the fixed JWT signing)
@@ -19,7 +18,7 @@ async function testChatSystemFixed() {
     };
     
     const regResponse = await axios.post(`${BASE_URL}/api/auth/register`, userData);
-    accessToken = regResponse.data.tokens.accessToken;
+    const accessToken = regResponse.data.tokens.accessToken;
     console.log('✅ Fresh user registered successfully');
     console.log('🔑 New access token obtained with correct audience');
     

@@ -65,7 +65,7 @@ const passwordUtils = {
       return hashedPassword;
     } catch (error) {
       logger.error('❌ Password hashing error:', error);
-      throw new Error('Password hashing failed');
+      throw new Error('Password hashing failed', { cause: error });
     }
   },
   
@@ -78,7 +78,7 @@ const passwordUtils = {
       return isMatch;
     } catch (error) {
       logger.error('❌ Password comparison error:', error);
-      throw new Error('Password verification failed');
+      throw new Error('Password verification failed', { cause: error });
     }
   },
   
@@ -141,7 +141,7 @@ const tokenUtils = {
       return token;
     } catch (error) {
       logger.error('❌ JWT generation error:', error);
-      throw new Error('Token generation failed');
+      throw new Error('Token generation failed', { cause: error });
     }
   },
   
@@ -207,7 +207,7 @@ const tokenUtils = {
       return refreshToken;
     } catch (error) {
       logger.error('❌ Refresh token generation error:', error);
-      throw new Error('Refresh token generation failed');
+      throw new Error('Refresh token generation failed', { cause: error });
     }
   }
 };

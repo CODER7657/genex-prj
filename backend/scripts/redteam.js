@@ -25,7 +25,7 @@
 
 const fs = require('fs');
 const path = require('path');
-require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
+require('dotenv').config({ path: path.join(__dirname, '..', '.env'), quiet: true });
 
 const { prompts } = require('../ai/safety/redteamPrompts');
 const { route } = require('../ai/safety/riskDetector');

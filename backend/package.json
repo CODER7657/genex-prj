@@ -52,7 +52,9 @@
     "xss-clean": "^0.1.4"
   },
   "devDependencies": {
-    "eslint": "^8.48.0",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
     "jest": "^30.5.2",
     "nodemon": "^3.1.14",
     "prettier": "^3.10.2",

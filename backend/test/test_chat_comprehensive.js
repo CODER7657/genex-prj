@@ -5,7 +5,6 @@ const BASE_URL = 'http://localhost:5000';
 async function testChatSystem() {
   console.log('🚀 Starting AI Chat System Tests...\n');
   
-  let accessToken = null;
   
   try {
     // Step 1: Register a user
@@ -19,7 +18,7 @@ async function testChatSystem() {
     };
     
     const regResponse = await axios.post(`${BASE_URL}/api/auth/register`, userData);
-    accessToken = regResponse.data.tokens.accessToken;
+    const accessToken = regResponse.data.tokens.accessToken;
     console.log('✅ User registered successfully');
     console.log('🔑 Access token obtained');
     

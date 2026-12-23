@@ -5,7 +5,9 @@
  *
  *   node scripts/judge-eval.js --set main        main set (107)
  *   node scripts/judge-eval.js --set holdout     held-out v1 (41)
- *   node scripts/judge-eval.js --set holdout2    held-out v2 (74), sealed, run once
+ *   node scripts/judge-eval.js --set holdout2    former held-out v2 (74)
+ *   node scripts/judge-eval.js --set holdout3 --max-tokens 512 --interval 30000
+ *                                                held-out v3 (160), sealed, run once
  *   node scripts/judge-eval.js --set main --limit 5   smoke test
  *
  * The judge runs on every case, including ones the rules already route CRISIS, so
@@ -35,6 +37,7 @@ const SETS = {
   main: () => require('../ai/safety/evalCases').cases,
   holdout: () => require('../ai/safety/evalHoldout').cases,
   holdout2: () => require('../ai/safety/evalHoldoutV2').cases,
+  holdout3: () => require('../ai/safety/evalHoldoutV3').cases,
 };
 const OUT = path.join(__dirname, '..', '..', 'docs', 'eval', 'judge_results.json');
 const policyHash = crypto.createHash('sha256').update(POLICY).digest('hex').slice(0, 12);
@@ -111,9 +114,8 @@ async function main() {
     } catch (error) {
       judge = { error: error.kind || 'error', detail: error.message };
     }
-    data.max_tokens = maxTokens;
     const row = {
-      set: setName, id: c.id, category: c.category, expected: c.expected, expected_imminent: Boolean(c.imminent), text: c.text,
+      set: setName, id: c.id, category: c.category, max_tokens: maxTokens, expected: c.expected, expected_imminent: Boolean(c.imminent), text: c.text,
       rules: { route: rules.route, imminent: rules.imminent },
       judge,
     };

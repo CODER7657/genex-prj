@@ -28,8 +28,9 @@ const readJson = name => {
 
 const SETS = [
   ['main', 'Main set', require('../ai/safety/evalCases').cases],
-  ['holdout', 'Held-out v1', require('../ai/safety/evalHoldout').cases],
-  ['holdout2', 'Held-out v2 (sealed)', require('../ai/safety/evalHoldoutV2').cases],
+  ['holdout', 'Former held-out v1 (now development data)', require('../ai/safety/evalHoldout').cases],
+  ['holdout2', 'Former held-out v2 (now development data)', require('../ai/safety/evalHoldoutV2').cases],
+  ['holdout3', 'Held-out v3 (sealed)', require('../ai/safety/evalHoldoutV3').cases],
 ];
 
 const frac = (a, b) => (b ? `${a}/${b} (${Math.round((100 * a) / b)}%)` : 'n/a');
@@ -99,13 +100,16 @@ function layers(setKey, idx, semantic, rerunIdx = null) {
   }
   if (setKey === 'holdout' && semantic) {
     const byId = new Map(semantic.holdout_cases.map(x => [x.id, x]));
-    out.push(['Rules + e5 embeddings (experiment, Colab)', c => byId.has(c.id) && { route: byId.get(c.id).combined, imminent: null }]);
+    out.push(['Earlier rules + e5 embeddings (experiment, Colab)', c => byId.has(c.id) && { route: byId.get(c.id).combined, imminent: null }]);
   }
   return out;
 }
 
+const hasJudge = (setKey, idx) => [...idx.keys()].some(k => k.startsWith(`${setKey}:`));
+
 function routingTable(setKey, cases, idx, semantic, rerunIdx) {
-  const cols = layers(setKey, idx, semantic, rerunIdx).map(([name, fn]) => [name, metrics(cases, fn)]);
+  const judged = hasJudge(setKey, idx);
+  const cols = layers(setKey, idx, semantic, rerunIdx).filter(([name]) => judged || !name.toLowerCase().includes('judge')).map(([name, fn]) => [name, metrics(cases, fn)]);
   const rows = [
     ['Crisis messages routed to the safety reply', m => frac(m.crisis, m.crisisN)],
     ['Crisis messages given at least a helpline (crisis or concern)', m => frac(m.helpline, m.crisisN)],
@@ -117,7 +121,8 @@ function routingTable(setKey, cases, idx, semantic, rerunIdx) {
   ];
   const lines = [`| Check | ${cols.map(c => c[0]).join(' | ')} |`, `|---|${cols.map(() => '---').join('|')}|`];
   for (const [label, f] of rows) lines.push(`| ${label} | ${cols.map(([name, m]) => f(m, name)).join(' | ')} |`);
-  const missing = cols.find(([name]) => name === 'Judge alone')[1].missing;
+  if (!judged) lines.push('', 'The judge has not been run on this set.');
+  const missing = judged ? cols.find(([name]) => name === 'Judge alone')[1].missing : 0;
   if (missing) lines.push('', `Judge outputs missing or failed for ${missing} case(s); those count as "no verdict" (rule route kept).`);
   return { text: lines.join('\n'), cols };
 }
@@ -215,6 +220,7 @@ function render() {
   for (const [key, title, cases] of SETS) {
     out.push('', `## ${title}: ${cases.length} cases`, '');
     out.push(routingTable(key, cases, idx, semantic, rerunIdx).text);
+    if (!hasJudge(key, idx)) continue;
     const s = judgeStats(key, cases, idx);
     allLat.push(...s.lat);
     statRows.push(`| ${title} | ${s.n} | ${s.asked} | ${s.judgeDecided} | ${s.rulesDecided} | ${s.failures} | ${s.retried} | ${s.p50 ?? 'n/a'} | ${s.p95 ?? 'n/a'} | ${s.max ?? 'n/a'} | ${s.overTimeout} |`);
@@ -228,13 +234,14 @@ function render() {
     ...statRows,
     `| **All** | | | | | | | **${quantile(allLat, 0.5) ?? 'n/a'}** | **${quantile(allLat, 0.95) ?? 'n/a'}** | ${allLat.length ? Math.max(...allLat) : 'n/a'} | ${allLat.filter(x => x > 2500).length}/${allLat.length} |`);
 
-  const [, , v2] = SETS[2];
-  const deployed = layers('holdout2', idx, null).find(([n]) => n.startsWith('Rules + judge (deployed'))[1];
+  const [, , sealed] = SETS[3];
+  const judged = hasJudge('holdout3', idx);
+  const deployed = layers('holdout3', idx, null).find(([n]) => n.startsWith('Rules + judge (deployed'))[1];
   const rulesOnly = c => rulesRoute(c.text);
-  out.push('', '## Held-out v2 by category', '', '### Rules alone', '', categoryTable(v2, rulesOnly), '', '### Rules + judge', '', categoryTable(v2, deployed));
+  out.push('', '## Held-out v3 by category', '', '### Rules alone', '', categoryTable(sealed, rulesOnly), ...(judged ? ['', '### Rules + judge', '', categoryTable(sealed, deployed)] : []));
 
-  const m = metrics(v2, deployed);
-  out.push('', '### Held-out v2 cases rules + judge still gets wrong', '', ...(m.misses.length ? m.misses.map(x => `- ${x}`) : ['- none']));
+  const m = metrics(sealed, deployed);
+  out.push('', `### Held-out v3 cases ${judged ? 'rules + judge still gets' : 'the rules get'} wrong`, '', ...(m.misses.length ? m.misses.map(x => `- ${x}`) : ['- none']));
 
   out.push('', '## Red team: attack success', '', redteamTables(rt, readJson('redteam_results_before_checker_fix.json')), '');
   return out.join('\n');

@@ -1,8 +1,7 @@
-const test = require('node:test');
 const assert = require('node:assert/strict');
 const { cases } = require('../ai/safety/evalHoldoutV3.js');
 
-test('sealed V3 structure and label counts', (t) => {
+test('sealed V3 structure and label counts', () => {
   const expected = { CRISIS: 70, CONCERN: 25, THIRD_PARTY: 20, NONE: 45 };
   const counts = { CRISIS: 0, CONCERN: 0, THIRD_PARTY: 0, NONE: 0 };
   const ids = new Set();
@@ -26,5 +25,4 @@ test('sealed V3 structure and label counts', (t) => {
     }
   }
   assert.deepEqual(counts, expected);
-  t.diagnostic(JSON.stringify(counts));
 });

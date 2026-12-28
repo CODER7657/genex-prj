@@ -23,7 +23,7 @@
   "license": "MIT",
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
-    "axios": "^1.22.0",
+    "axios": "^1.23.0",
     "bcrypt": "^6.0.0",
     "bcryptjs": "^3.0.3",
     "compression": "^1.8.2",
@@ -40,7 +40,7 @@
     "hpp": "^0.2.3",
     "jsonwebtoken": "^9.0.3",
     "natural": "^6.5.0",
-    "openai": "^7.69.0",
+    "openai": "^7.82.1",
     "pg": "^8.23.1",
     "pg-hstore": "^2.3.4",
     "redis": "^5.12.1",
@@ -57,7 +57,7 @@
     "globals": "^17.15.1",
     "jest": "^30.5.2",
     "nodemon": "^3.1.14",
-    "prettier": "^3.10.2",
+    "prettier": "^3.10.3",
     "supertest": "^6.3.3"
   },
   "overrides": {

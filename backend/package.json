@@ -43,7 +43,7 @@
     "openai": "^7.69.0",
     "pg": "^8.23.1",
     "pg-hstore": "^2.3.4",
-    "redis": "^5.12.1",
+    "redis": "^6.4.0",
     "sentiment": "^5.0.2",
     "sequelize": "^6.37.8",
     "socket.io": "^4.8.4",
